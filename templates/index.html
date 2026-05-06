@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Indian Stock Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">Welcome to Indian Stock Analyzer</h1>
+            <p class="lead">Analyze Indian stock market prices with ML-powered predictions</p>
+            <hr class="my-4">
+            <p>Search for any NSE stock, view its price history, and get AI-powered price predictions for the next weeks.</p>
+            <a class="btn btn-primary btn-lg" href="/search" role="button">Start Analyzing →</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📊 Real-time Data</h5>
+                <p class="card-text">Get real-time and historical stock prices from NSE.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">📈 Visual Analytics</h5>
+                <p class="card-text">Interactive charts with technical indicators and analysis.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">🤖 ML Predictions</h5>
+                <p class="card-text">Machine learning models predict future stock prices.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

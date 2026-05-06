@@ -1,0 +1,842 @@
+{% extends "base.html" %}
+
+{% block title %}Search Stocks - Indian Stock Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">📈 Advanced Stock Price Predictor</h1>
+        
+        <!-- Search Bar -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="input-group input-group-lg">
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="stockSymbol" 
+                        placeholder="Enter stock symbol (e.g., RELIANCE, TCS, INFY)"
+                        autocomplete="off"
+                    >
+                    <button class="btn btn-primary" type="button" id="searchBtn">Search</button>
+                </div>
+                <div id="suggestions" class="list-group mt-2" style="max-width: 100%; max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="text-center" style="display:none; padding: 3rem;">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Fetching stock data and sentiment analysis...</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="errorAlert" class="alert alert-danger alert-dismissible fade show" role="alert" style="display:none;">
+            <strong>Error!</strong>
+            <span id="errorMessage"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Market Sentiment Card -->
+        <div id="marketSentimentCard" class="card mb-4" style="display:none;">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">📊 Overall Market Sentiment & Key Indices</h5>
+            </div>
+            <div class="card-body">
+                <div class="row" id="marketSentimentContent"></div>
+            </div>
+        </div>
+
+        <!-- Stock Data Card -->
+        <div id="stockCard" class="card" style="display:none;">
+            <div class="card-header bg-primary text-white">
+                <h2 id="stockTitle" class="mb-0"></h2>
+            </div>
+            <div class="card-body">
+                
+                <!-- Stock Sentiment Analysis -->
+                <div id="sentimentSection" class="card mb-4" style="display:none;">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">📊 Stock Sentiment Analysis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="overallSentimentLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Overall</small>
+                                    <small id="overallScore" class="text-muted">Score: 0.0</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="priceActionLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Price Action</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="trendLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Trend</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="momentumLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Momentum</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="volumeLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Volume</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
+                                <div class="sentiment-badge">
+                                    <div id="volatilityLabel" class="sentiment-label">-</div>
+                                    <small class="text-muted d-block">Volatility</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Key Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">💰 Current Price</small>
+                            <h4 id="currentPrice" class="text-primary">₹ 0.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">📈 52W High</small>
+                            <h4 id="highPrice" class="text-info">₹ 0.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">📉 52W Low</small>
+                            <h4 id="lowPrice" class="text-warning">₹ 0.00</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">📊 Daily Change %</small>
+                            <h4 id="changePercent" class="text-success">0.00%</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">Open</small>
+                            <h5 id="openPrice">₹ 0.00</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">Close</small>
+                            <h5 id="closePrice">₹ 0.00</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">Volume</small>
+                            <h5 id="volumeValue">0</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">RSI (14)</small>
+                            <h5 id="rsiValue">-</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">Volatility</small>
+                            <h5 id="volatilityValue">-</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6 mb-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-2">Daily Change</small>
+                            <h5 id="dailyChange">₹ 0.00</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price History Chart -->
+                <div class="chart-container mb-4">
+                    <h5 class="mb-3">📊 Stock Price History (1 Year)</h5>
+                    <div id="priceChart" style="width:100%; height: 500px; background-color: #f8f9fa; border-radius: 8px;"></div>
+                </div>
+
+                <!-- Predictions Section -->
+                <div id="predictionsSection" class="mt-5">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">🤖 AI-Powered Price Predictions</h5>
+                        </div>
+                        <div class="card-body">
+                            
+                            <!-- Model and Period Selection -->
+                            <div class="row mb-4">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Select Prediction Model:</label>
+                                    <select class="form-select form-select-lg" id="modelSelect">
+                                        <option value="ensemble">⭐ Ensemble (Recommended) - Combines 6 Models</option>
+                                        <option value="gradient_boosting">🚀 Gradient Boosting - Very Accurate</option>
+                                        <option value="random_forest">🌲 Random Forest - Fast & Reliable</option>
+                                        <option value="mlp">🧠 Neural Network - Deep Learning</option>
+                                        <option value="ridge_regression">📈 Ridge Regression - Baseline</option>
+                                        <option value="svr">🎯 Support Vector Regression - Robust</option>
+                                    </select>
+                                    <small class="text-muted d-block mt-2" id="modelDescription">Ensemble combines all models for best accuracy</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Select Prediction Period:</label>
+                                    <select class="form-select form-select-lg" id="periodSelect">
+                                        <option value="7">📅 1 Week (7 days) - Very High Reliability</option>
+                                        <option value="14">📅 2 Weeks (14 days) - High Reliability</option>
+                                        <option value="30" selected>📅 1 Month (30 days) - High Reliability</option>
+                                        <option value="63">📅 3 Months (63 days) - Medium-High Reliability</option>
+                                        <option value="126">📅 6 Months (126 days) - Medium Reliability</option>
+                                        <option value="252">📅 1 Year (252 days) - Medium Reliability</option>
+                                    </select>
+                                    <small class="text-muted d-block mt-2">Longer periods have lower accuracy due to market unpredictability</small>
+                                </div>
+                            </div>
+
+                            <!-- Prediction Action Buttons -->
+                            <div class="mb-4">
+                                <button class="btn btn-success btn-lg me-2" id="predictBtn">
+                                    <i class="fas fa-magic"></i> Generate Prediction
+                                </button>
+                                <button class="btn btn-outline-primary btn-lg" id="compareModelsBtn">
+                                    <i class="fas fa-chart-bar"></i> Compare All Models
+                                </button>
+                            </div>
+                            
+                            <!-- Prediction Loading -->
+                            <div id="predictionLoading" class="text-center" style="display:none; padding: 3rem;">
+                                <div class="spinner-border text-success" role="status" style="width: 2.5rem; height: 2.5rem;">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Training models and generating predictions...</p>
+                            </div>
+                            
+                            <!-- Prediction Chart -->
+                            <div id="predictionChartContainer" class="chart-container" style="display:none;">
+                                <h5 id="predictionTitle" class="mb-3">📈 Price Prediction Chart</h5>
+                                <div id="predictionChart" style="width:100%; height: 500px; background-color: #f8f9fa; border-radius: 8px;"></div>
+                            </div>
+
+                            <!-- Model Comparison Table -->
+                            <div id="modelComparisonContainer" style="display:none; margin-top: 2rem;">
+                                <h5 class="mb-3">📊 Model Performance Comparison</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Model Name</th>
+                                                <th>R² Score</th>
+                                                <th>MAE</th>
+                                                <th>MSE</th>
+                                                <th>Accuracy</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="modelComparisonBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Prediction Table -->
+                            <div id="predictionTableContainer" style="display:none; margin-top: 2rem;">
+                                <h5 class="mb-3">📋 Detailed Prediction Data</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover table-sm">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Predicted Price</th>
+                                                <th>Upper Bound</th>
+                                                <th>Lower Bound</th>
+                                                <th>Expected Change ₹</th>
+                                                <th>Change %</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="predictionTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Key Predictions Summary -->
+                            <div id="predictionSummaryContainer" style="display:none; margin-top: 2rem;">
+                                <div class="row">
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="stat-box bg-success text-white">
+                                            <small class="d-block mb-2">Average Predicted Price</small>
+                                            <h4 id="avgPredictedPrice">₹ 0.00</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="stat-box bg-info text-white">
+                                            <small class="d-block mb-2">Highest Predicted Price</small>
+                                            <h4 id="maxPredictedPrice">₹ 0.00</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="stat-box bg-warning text-white">
+                                            <small class="d-block mb-2">Lowest Predicted Price</small>
+                                            <h4 id="minPredictedPrice">₹ 0.00</h4>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 mb-3">
+                                        <div class="stat-box bg-primary text-white">
+                                            <small class="d-block mb-2">Expected Overall Change %</small>
+                                            <h4 id="totalChangePercent">0.00%</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Model Performance Info -->
+                            <div id="modelInfoContainer" class="alert alert-info" style="display:none; margin-top: 2rem;">
+                                <h6>ℹ️ Model Information</h6>
+                                <div id="modelInfoContent" style="font-size: 0.95rem;"></div>
+                            </div>
+
+                            <!-- Disclaimer -->
+                            <div class="alert alert-warning mt-4" role="alert">
+                                <strong>⚠️ Disclaimer:</strong> These predictions are based on historical data and AI models. 
+                                Actual stock prices may vary significantly due to market conditions, news, and unforeseen events. 
+                                Please consult with a financial advisor before making investment decisions.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@latest/dist/plotly.min.js"></script>
+<script>
+// ==================== DOM ELEMENTS ====================
+const stockSymbolInput = document.getElementById('stockSymbol');
+const searchBtn = document.getElementById('searchBtn');
+const suggestionsDiv = document.getElementById('suggestions');
+const loadingDiv = document.getElementById('loading');
+const errorAlert = document.getElementById('errorAlert');
+const errorMessage = document.getElementById('errorMessage');
+const stockCard = document.getElementById('stockCard');
+const predictionLoading = document.getElementById('predictionLoading');
+const modelSelect = document.getElementById('modelSelect');
+const periodSelect = document.getElementById('periodSelect');
+const predictBtn = document.getElementById('predictBtn');
+const compareModelsBtn = document.getElementById('compareModelsBtn');
+
+// ==================== STATE ====================
+let currentStockData = null;
+let currentPredictions = null;
+
+// ==================== MODEL DESCRIPTIONS ====================
+const modelDescriptions = {
+    'ensemble': 'Combines 6 ML models (Random Forest, Gradient Boosting, AdaBoost, Ridge, MLP, SVR) for optimal accuracy',
+    'gradient_boosting': '150 sequential trees with 0.08 learning rate - Very accurate but slower',
+    'random_forest': '150 decision trees with max depth 25 - Fast and reliable',
+    'mlp': '3-layer neural network (128→64→32) with dropout - Captures complex patterns',
+    'ridge_regression': 'Linear regression with L2 regularization - Fast baseline model',
+    'svr': 'Support Vector Regression with RBF kernel - Good for non-linear patterns'
+};
+
+// ==================== STOCK SEARCH ====================
+stockSymbolInput.addEventListener('input', async (e) => {
+    const query = e.target.value.trim();
+    if (query.length < 1) {
+        suggestionsDiv.innerHTML = '';
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        if (data.results && data.results.length > 0) {
+            suggestionsDiv.innerHTML = data.results.map(stock => 
+                `<button type="button" class="list-group-item list-group-item-action" onclick="selectStock('${stock}')"><strong>${stock}</strong></button>`
+            ).join('');
+        }
+    } catch (error) {
+        console.error('Error fetching suggestions:', error);
+    }
+});
+
+function selectStock(symbol) {
+    stockSymbolInput.value = symbol;
+    suggestionsDiv.innerHTML = '';
+    searchStock();
+}
+
+searchBtn.addEventListener('click', searchStock);
+stockSymbolInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') searchStock();
+});
+
+async function searchStock() {
+    const symbol = stockSymbolInput.value.trim().toUpperCase();
+    if (!symbol) {
+        showError('Please enter a stock symbol');
+        return;
+    }
+
+    showLoading(true);
+    hideError();
+    suggestionsDiv.innerHTML = '';
+
+    try {
+        const response = await fetch(`/api/stock/${encodeURIComponent(symbol)}`);
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Stock not found');
+        }
+
+        const data = await response.json();
+        currentStockData = data;
+        displayStockData(data);
+        showLoading(false);
+    } catch (error) {
+        showError(error.message || 'Error fetching stock data');
+        showLoading(false);
+        stockCard.style.display = 'none';
+    }
+}
+
+function displayStockData(data) {
+    try {
+        const stats = data.stats;
+        const sentiment = data.sentiment || {};
+        
+        // Update title
+        document.getElementById('stockTitle').textContent = `${stats.symbol} - ₹${parseFloat(stats.current_price).toFixed(2)}`;
+        
+        // Update key statistics
+        document.getElementById('currentPrice').textContent = `₹ ${parseFloat(stats.current_price).toFixed(2)}`;
+        document.getElementById('highPrice').textContent = `₹ ${parseFloat(stats.high).toFixed(2)}`;
+        document.getElementById('lowPrice').textContent = `₹ ${parseFloat(stats.low).toFixed(2)}`;
+        document.getElementById('openPrice').textContent = `₹ ${parseFloat(stats.open).toFixed(2)}`;
+        document.getElementById('closePrice').textContent = `₹ ${parseFloat(stats.close).toFixed(2)}`;
+        document.getElementById('volumeValue').textContent = formatNumber(parseFloat(stats.volume));
+        document.getElementById('dailyChange').textContent = `₹ ${parseFloat(stats.change).toFixed(2)}`;
+        document.getElementById('rsiValue').textContent = stats.rsi ? stats.rsi.toFixed(2) : '-';
+        document.getElementById('volatilityValue').textContent = stats.volatility ? stats.volatility.toFixed(2) + '%' : '-';
+        
+        // Update change percentage
+        const changePercent = document.getElementById('changePercent');
+        const changeValue = parseFloat(stats.change_percent);
+        changePercent.textContent = `${changeValue.toFixed(2)}%`;
+        changePercent.className = changeValue >= 0 ? 'text-success' : 'text-danger';
+        
+        // Display sentiment
+        if (sentiment && sentiment.overall) {
+            document.getElementById('sentimentSection').style.display = 'block';
+            const overall = sentiment.overall;
+            document.getElementById('overallSentimentLabel').textContent = overall.sentiment;
+            document.getElementById('overallScore').textContent = `Score: ${overall.score.toFixed(2)}`;
+            
+            if (sentiment.price_action) {
+                document.getElementById('priceActionLabel').textContent = sentiment.price_action.sentiment;
+            }
+            if (sentiment.trend) {
+                document.getElementById('trendLabel').textContent = sentiment.trend.trend;
+            }
+            if (sentiment.momentum) {
+                const momScore = sentiment.momentum.combined_score;
+                document.getElementById('momentumLabel').textContent = momScore > 0 ? 'BULLISH' : 'BEARISH';
+            }
+            if (sentiment.volume) {
+                document.getElementById('volumeLabel').textContent = sentiment.volume.sentiment;
+            }
+            if (sentiment.volatility) {
+                document.getElementById('volatilityLabel').textContent = sentiment.volatility.sentiment;
+            }
+        }
+        
+        // Show stock card
+        stockCard.style.display = 'block';
+        
+        // Plot price chart
+        if (data.data && data.data.length > 0) {
+            plotPriceChart(data.data, stats.symbol);
+        }
+    } catch (error) {
+        console.error('Error displaying stock data:', error);
+        showError('Error displaying stock data');
+    }
+}
+
+function plotPriceChart(data, symbol) {
+    try {
+        const dates = data.map(d => {
+            if (typeof d.Date === 'string') return d.Date.split(' ')[0];
+            return d.Date;
+        });
+        
+        const closes = data.map(d => parseFloat(d.Close) || 0);
+        const ma20 = data.map(d => parseFloat(d.MA_20) || 0);
+
+        const trace1 = {
+            x: dates,
+            y: closes,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Close Price',
+            line: { color: '#1f77b4', width: 2 },
+            hovertemplate: '<b>%{x}</b><br>Close: ₹%{y:.2f}<extra></extra>'
+        };
+
+        const trace2 = {
+            x: dates,
+            y: ma20,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'MA 20',
+            line: { color: '#ff7f0e', width: 1, dash: 'dash' },
+            hovertemplate: '<b>%{x}</b><br>MA20: ₹%{y:.2f}<extra></extra>'
+        };
+
+        const layout = {
+            title: {
+                text: `${symbol} - Stock Price History (1 Year)`,
+                font: { size: 18, color: '#2d3748' }
+            },
+            xaxis: { title: 'Date', gridcolor: '#e5e5e5' },
+            yaxis: { title: 'Price (₹)', gridcolor: '#e5e5e5' },
+            hovermode: 'x unified',
+            plot_bgcolor: '#f8f9fa',
+            paper_bgcolor: 'white',
+            margin: { b: 60, l: 60, r: 40, t: 60 },
+            responsive: true
+        };
+
+        Plotly.newPlot('priceChart', [trace1, trace2], layout, {responsive: true});
+    } catch (error) {
+        console.error('Error plotting price chart:', error);
+        showError('Error displaying price chart');
+    }
+}
+
+// ==================== MODEL SELECTION ====================
+modelSelect.addEventListener('change', (e) => {
+    const description = modelDescriptions[e.target.value] || '';
+    document.getElementById('modelDescription').textContent = description;
+});
+
+// Set initial description
+document.getElementById('modelDescription').textContent = modelDescriptions['ensemble'];
+
+// ==================== PREDICTIONS ====================
+predictBtn.addEventListener('click', getPredictions);
+compareModelsBtn.addEventListener('click', compareAllModels);
+
+async function getPredictions() {
+    if (!currentStockData) {
+        showError('Please search for a stock first');
+        return;
+    }
+
+    const symbol = currentStockData.stats.symbol;
+    const periods = parseInt(periodSelect.value);
+    const modelType = modelSelect.value;
+    
+    predictionLoading.style.display = 'block';
+    document.getElementById('predictionChartContainer').style.display = 'none';
+    document.getElementById('predictionTableContainer').style.display = 'none';
+
+    try {
+        const response = await fetch(`/api/predict/${encodeURIComponent(symbol)}?periods=${periods}&model=${modelType}`);
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Error fetching predictions');
+        }
+
+        const data = await response.json();
+        
+        if (data.status === 'success' && data.predictions && data.predictions.length > 0) {
+            currentPredictions = data;
+            plotPredictions(data.predictions, symbol, periods, modelType);
+            displayPredictionTable(data.predictions);
+            displayPredictionSummary(data.predictions);
+            displayModelInfo(data.model_info);
+        } else {
+            showError('No predictions available');
+        }
+        predictionLoading.style.display = 'none';
+    } catch (error) {
+        showError(error.message || 'Error fetching predictions');
+        predictionLoading.style.display = 'none';
+    }
+}
+
+function plotPredictions(predictions, symbol, periods, modelType) {
+    try {
+        const dates = predictions.map(p => {
+            if (typeof p.Date === 'string') return p.Date.split(' ')[0];
+            return p.Date;
+        });
+        
+        const prices = predictions.map(p => parseFloat(p.Predicted_Price) || 0);
+        const upper = predictions.map(p => parseFloat(p.Upper_Bound) || 0);
+        const lower = predictions.map(p => parseFloat(p.Lower_Bound) || 0);
+
+        const tracePred = {
+            x: dates,
+            y: prices,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Predicted Price',
+            line: { color: '#28a745', width: 3 },
+            marker: { size: 5, color: '#28a745' },
+            hovertemplate: '<b>%{x}</b><br>Predicted: ₹%{y:.2f}<extra></extra>'
+        };
+
+        const traceUpper = {
+            x: dates,
+            y: upper,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Upper Bound',
+            line: { color: 'rgba(40,167,69,0.3)', width: 1, dash: 'dot' },
+            hovertemplate: '<b>%{x}</b><br>Upper: ₹%{y:.2f}<extra></extra>',
+            fill: 'tonexty'
+        };
+
+        const traceLower = {
+            x: dates,
+            y: lower,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Lower Bound',
+            line: { color: 'rgba(40,167,69,0.3)', width: 1, dash: 'dot' },
+            hovertemplate: '<b>%{x}</b><br>Lower: ₹%{y:.2f}<extra></extra>',
+            fill: 'tonexty'
+        };
+
+        const layout = {
+            title: {
+                text: `${symbol} - ${getPeriodLabel(periods)} Prediction using ${modelType}`,
+                font: { size: 18, color: '#2d3748' }
+            },
+            xaxis: { title: 'Date', gridcolor: '#e5e5e5' },
+            yaxis: { title: 'Price (₹)', gridcolor: '#e5e5e5' },
+            hovermode: 'x unified',
+            plot_bgcolor: '#f8f9fa',
+            paper_bgcolor: 'white',
+            margin: { b: 60, l: 60, r: 40, t: 60 },
+            responsive: true
+        };
+
+        Plotly.newPlot('predictionChart', [traceLower, traceUpper, tracePred], layout, {responsive: true});
+        document.getElementById('predictionChartContainer').style.display = 'block';
+    } catch (error) {
+        console.error('Error plotting predictions:', error);
+        showError('Error displaying predictions');
+    }
+}
+
+function displayPredictionTable(predictions) {
+    const tbody = document.getElementById('predictionTableBody');
+    tbody.innerHTML = '';
+    
+    predictions.forEach((pred, index) => {
+        const row = tbody.insertRow();
+        const predictedPrice = parseFloat(pred.Predicted_Price).toFixed(2);
+        const changePercent = parseFloat(pred.Change_Percent).toFixed(2);
+        const changeClass = changePercent >= 0 ? 'text-success' : 'text-danger';
+        
+        row.innerHTML = `
+            <td>${pred.Date}</td>
+            <td><strong>₹${predictedPrice}</strong></td>
+            <td>₹${parseFloat(pred.Upper_Bound).toFixed(2)}</td>
+            <td>₹${parseFloat(pred.Lower_Bound).toFixed(2)}</td>
+            <td>₹${parseFloat(pred.Change).toFixed(2)}</td>
+            <td><span class="${changeClass}"><strong>${changePercent}%</strong></span></td>
+        `;
+    });
+    
+    document.getElementById('predictionTableContainer').style.display = 'block';
+}
+
+function displayPredictionSummary(predictions) {
+    const prices = predictions.map(p => parseFloat(p.Predicted_Price));
+    const avgPrice = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const maxPrice = Math.max(...prices);
+    const minPrice = Math.min(...prices);
+    const firstPrice = parseFloat(currentStockData.stats.current_price);
+    const lastPrice = prices[prices.length - 1];
+    const totalChange = ((lastPrice - firstPrice) / firstPrice) * 100;
+    
+    document.getElementById('avgPredictedPrice').textContent = `₹ ${avgPrice.toFixed(2)}`;
+    document.getElementById('maxPredictedPrice').textContent = `₹ ${maxPrice.toFixed(2)}`;
+    document.getElementById('minPredictedPrice').textContent = `₹ ${minPrice.toFixed(2)}`;
+    document.getElementById('totalChangePercent').textContent = `${totalChange.toFixed(2)}%`;
+    
+    const summaryContainer = document.getElementById('predictionSummaryContainer');
+    if (totalChange >= 0) {
+        summaryContainer.classList.remove('border-danger');
+        summaryContainer.classList.add('border-success');
+    } else {
+        summaryContainer.classList.remove('border-success');
+        summaryContainer.classList.add('border-danger');
+    }
+    summaryContainer.style.display = 'block';
+}
+
+function displayModelInfo(modelInfo) {
+    if (!modelInfo) return;
+    
+    let content = '';
+    
+    if (modelInfo.models_used) {
+        content += '<p><strong>Models Used:</strong> ' + modelInfo.models_used.join(', ') + '</p>';
+    }
+    
+    if (modelInfo.weights) {
+        content += '<p><strong>Model Weights:</strong><br>';
+        for (const [model, weight] of Object.entries(modelInfo.weights)) {
+            content += `${model}: ${(weight * 100).toFixed(1)}%<br>`;
+        }
+        content += '</p>';
+    }
+    
+    if (modelInfo.confidence) {
+        content += `<p><strong>Confidence Level:</strong> ${modelInfo.confidence}</p>`;
+    }
+    
+    if (modelInfo.r2_score !== undefined) {
+        content += `<p><strong>R² Score:</strong> ${parseFloat(modelInfo.r2_score).toFixed(4)}</p>`;
+    }
+    
+    document.getElementById('modelInfoContent').innerHTML = content;
+    document.getElementById('modelInfoContainer').style.display = 'block';
+}
+
+async function compareAllModels() {
+    if (!currentStockData) {
+        showError('Please search for a stock first');
+        return;
+    }
+
+    const symbol = currentStockData.stats.symbol;
+    const periods = parseInt(periodSelect.value);
+    const models = ['ensemble', 'random_forest', 'gradient_boosting', 'mlp', 'ridge_regression', 'svr'];
+    
+    predictionLoading.style.display = 'block';
+    document.getElementById('modelComparisonContainer').style.display = 'none';
+
+    try {
+        const results = [];
+        
+        for (const model of models) {
+            try {
+                const response = await fetch(`/api/predict/${encodeURIComponent(symbol)}?periods=${periods}&model=${model}`);
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.model_info) {
+                    const info = data.model_info;
+                    results.push({
+                        model: model,
+                        r2: info.r2_score || info.performances?.[model]?.r2_score || 'N/A',
+                        mae: info.mae || info.performances?.[model]?.mae || 'N/A',
+                        mse: info.mse || info.performances?.[model]?.mse || 'N/A'
+                    });
+                }
+            } catch (e) {
+                console.error(`Error comparing model ${model}:`, e);
+            }
+        }
+        
+        displayModelComparison(results);
+        predictionLoading.style.display = 'none';
+    } catch (error) {
+        showError('Error comparing models');
+        predictionLoading.style.display = 'none';
+    }
+}
+
+function displayModelComparison(results) {
+    const tbody = document.getElementById('modelComparisonBody');
+    tbody.innerHTML = '';
+    
+    results.forEach(result => {
+        const row = tbody.insertRow();
+        const r2 = typeof result.r2 === 'number' ? result.r2.toFixed(4) : result.r2;
+        const mae = typeof result.mae === 'number' ? result.mae.toFixed(2) : result.mae;
+        const mse = typeof result.mse === 'number' ? result.mse.toFixed(2) : result.mse;
+        
+        let accuracy = 'Unknown';
+        if (typeof r2 === 'number' || typeof result.r2 === 'number') {
+            const score = typeof r2 === 'number' ? r2 : result.r2;
+            if (score > 0.8) accuracy = 'Very High';
+            else if (score > 0.6) accuracy = 'High';
+            else if (score > 0.4) accuracy = 'Medium';
+            else accuracy = 'Low';
+        }
+        
+        row.innerHTML = `
+            <td><strong>${result.model}</strong></td>
+            <td>${r2}</td>
+            <td>${mae}</td>
+            <td>${mse}</td>
+            <td>${accuracy}</td>
+        `;
+    });
+    
+    document.getElementById('modelComparisonContainer').style.display = 'block';
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+function showLoading(show) {
+    loadingDiv.style.display = show ? 'block' : 'none';
+}
+
+function showError(message) {
+    errorMessage.textContent = message;
+    errorAlert.style.display = 'block';
+}
+
+function hideError() {
+    errorAlert.style.display = 'none';
+}
+
+function formatNumber(num) {
+    if (num >= 1000000) {
+        return (num / 1000000).toFixed(2) + 'M';
+    } else if (num >= 1000) {
+        return (num / 1000).toFixed(2) + 'K';
+    }
+    return num.toFixed(0);
+}
+
+function getPeriodLabel(periods) {
+    if (periods <= 7) return '1 Week';
+    else if (periods <= 14) return '2 Weeks';
+    else if (periods <= 30) return '1 Month';
+    else if (periods <= 63) return '3 Months';
+    else if (periods <= 126) return '6 Months';
+    else return '1 Year';
+}
+</script>
+{% endblock %}
