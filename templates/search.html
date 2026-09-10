@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="row">
-    <div class="col-md-12">
+    <div class="col-12">
         <h1 class="mb-4">📈 Advanced Stock Price Predictor</h1>
         
         <!-- Search Bar -->
@@ -20,7 +20,7 @@
                     >
                     <button class="btn btn-primary" type="button" id="searchBtn">Search</button>
                 </div>
-                <div id="suggestions" class="list-group mt-2" style="max-width: 100%; max-height: 300px; overflow-y: auto;"></div>
+                <div id="suggestions" class="list-group mt-2" style="position: relative; z-index: 1000; max-width: 100%; max-height: 400px; overflow-y: auto; display: block;"></div>
             </div>
         </div>
 
@@ -50,7 +50,7 @@
         </div>
 
         <!-- Stock Data Card -->
-        <div id="stockCard" class="card" style="display:none;">
+        <div id="stockCard" class="card w-100" style="display:none;">
             <div class="card-header bg-primary text-white">
                 <h2 id="stockTitle" class="mb-0"></h2>
             </div>
@@ -62,7 +62,7 @@
                         <h5 class="mb-0">📊 Stock Sentiment Analysis</h5>
                     </div>
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row g-2">
                             <div class="col-md-2 col-sm-4 col-6 text-center mb-3">
                                 <div class="sentiment-badge">
                                     <div id="overallSentimentLabel" class="sentiment-label">-</div>
@@ -105,26 +105,26 @@
                 </div>
                 
                 <!-- Key Statistics -->
-                <div class="row mb-4">
-                    <div class="col-md-3 col-sm-6 mb-3">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">💰 Current Price</small>
                             <h4 id="currentPrice" class="text-primary">₹ 0.00</h4>
                         </div>
                     </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="col-md-3 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">📈 52W High</small>
                             <h4 id="highPrice" class="text-info">₹ 0.00</h4>
                         </div>
                     </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="col-md-3 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">📉 52W Low</small>
                             <h4 id="lowPrice" class="text-warning">₹ 0.00</h4>
                         </div>
                     </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="col-md-3 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">📊 Daily Change %</small>
                             <h4 id="changePercent" class="text-success">0.00%</h4>
@@ -133,38 +133,38 @@
                 </div>
 
                 <!-- Additional Statistics -->
-                <div class="row mb-4">
-                    <div class="col-md-2 col-sm-6 mb-3">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">Open</small>
                             <h5 id="openPrice">₹ 0.00</h5>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">Close</small>
                             <h5 id="closePrice">₹ 0.00</h5>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">Volume</small>
                             <h5 id="volumeValue">0</h5>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">RSI (14)</small>
                             <h5 id="rsiValue">-</h5>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">Volatility</small>
                             <h5 id="volatilityValue">-</h5>
                         </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="col-md-2 col-sm-6 col-12">
                         <div class="stat-box">
                             <small class="text-muted d-block mb-2">Daily Change</small>
                             <h5 id="dailyChange">₹ 0.00</h5>
@@ -187,8 +187,8 @@
                         <div class="card-body">
                             
                             <!-- Model and Period Selection -->
-                            <div class="row mb-4">
-                                <div class="col-md-6 mb-3">
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6 col-12">
                                     <label class="form-label fw-bold">Select Prediction Model:</label>
                                     <select class="form-select form-select-lg" id="modelSelect">
                                         <option value="ensemble">⭐ Ensemble (Recommended) - Combines 6 Models</option>
@@ -200,7 +200,7 @@
                                     </select>
                                     <small class="text-muted d-block mt-2" id="modelDescription">Ensemble combines all models for best accuracy</small>
                                 </div>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6 col-12">
                                     <label class="form-label fw-bold">Select Prediction Period:</label>
                                     <select class="form-select form-select-lg" id="periodSelect">
                                         <option value="7">📅 1 Week (7 days) - Very High Reliability</option>
@@ -279,26 +279,26 @@
 
                             <!-- Key Predictions Summary -->
                             <div id="predictionSummaryContainer" style="display:none; margin-top: 2rem;">
-                                <div class="row">
-                                    <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="row g-3">
+                                    <div class="col-md-3 col-sm-6 col-12">
                                         <div class="stat-box bg-success text-white">
                                             <small class="d-block mb-2">Average Predicted Price</small>
                                             <h4 id="avgPredictedPrice">₹ 0.00</h4>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="col-md-3 col-sm-6 col-12">
                                         <div class="stat-box bg-info text-white">
                                             <small class="d-block mb-2">Highest Predicted Price</small>
                                             <h4 id="maxPredictedPrice">₹ 0.00</h4>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="col-md-3 col-sm-6 col-12">
                                         <div class="stat-box bg-warning text-white">
                                             <small class="d-block mb-2">Lowest Predicted Price</small>
                                             <h4 id="minPredictedPrice">₹ 0.00</h4>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="col-md-3 col-sm-6 col-12">
                                         <div class="stat-box bg-primary text-white">
                                             <small class="d-block mb-2">Expected Overall Change %</small>
                                             <h4 id="totalChangePercent">0.00%</h4>
@@ -376,6 +376,8 @@ stockSymbolInput.addEventListener('input', async (e) => {
             suggestionsDiv.innerHTML = data.results.map(stock => 
                 `<button type="button" class="list-group-item list-group-item-action" onclick="selectStock('${stock}')"><strong>${stock}</strong></button>`
             ).join('');
+        } else {
+            suggestionsDiv.innerHTML = '';
         }
     } catch (error) {
         console.error('Error fetching suggestions:', error);
